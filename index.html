@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ábaco — Consultoría de Gestión</title>
+  <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Raleway:wght@300;400;500;600&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --violeta: #3B1F6B;
+      --violeta-oscuro: #2A1550;
+      --dorado: #8B6914;
+      --dorado-claro: #C9A84C;
+      --crema: #F5ECD7;
+      --crema-suave: #EDE0C4;
+      --texto: #1A0F30;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      background: var(--violeta-oscuro);
+      color: var(--crema);
+      overflow-x: hidden;
+    }
+
+    /* ── TRAMA DE FONDO ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52'%3E%3Cg fill='none' stroke='%238B6914' stroke-width='0.4' opacity='0.12'%3E%3Cpath d='M30 0 Q15 20 0 26 Q15 32 30 52 Q45 32 60 26 Q45 20 30 0Z'/%3E%3Cpath d='M30 4 Q17 22 4 27 Q17 32 30 48'/%3E%3Cpath d='M30 8 Q19 23 8 27 Q19 31 30 46'/%3E%3Cpath d='M30 12 Q21 24 12 27 Q21 30 30 44'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 60px 52px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    section, nav, footer { position: relative; z-index: 1; }
+
+    /* ── NAVEGACIÓN ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 48px;
+      background: rgba(42, 21, 80, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 0.5px solid rgba(139, 105, 20, 0.3);
+    }
+
+    .nav-logo {
+      font-family: 'GFS Didot', serif;
+      font-size: 22px;
+      letter-spacing: 6px;
+      color: var(--crema);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Raleway', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      color: rgba(245, 236, 215, 0.7);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover { color: var(--dorado-claro); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+    }
+
+    .hero-logo {
+      width: 180px;
+      height: 180px;
+      margin-bottom: 40px;
+      animation: fadeUp 1.2s ease both;
+    }
+
+    .hero-nombre {
+      font-family: 'GFS Didot', serif;
+      font-size: clamp(48px, 8vw, 80px);
+      letter-spacing: 16px;
+      color: var(--crema);
+      line-height: 1;
+      animation: fadeUp 1.2s ease 0.2s both;
+    }
+
+    .hero-linea {
+      width: 120px;
+      height: 0.5px;
+      background: var(--dorado);
+      margin: 20px auto;
+      animation: expandir 1s ease 0.5s both;
+    }
+
+    .hero-subtitulo {
+      font-family: 'Raleway', sans-serif;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 5px;
+      color: var(--dorado-claro);
+      text-transform: uppercase;
+      animation: fadeUp 1.2s ease 0.4s both;
+      margin-bottom: 32px;
+    }
+
+    .hero-claim {
+      font-family: 'GFS Didot', serif;
+      font-size: clamp(16px, 2.5vw, 22px);
+      font-style: italic;
+      color: rgba(245, 236, 215, 0.75);
+      letter-spacing: 1px;
+      animation: fadeUp 1.2s ease 0.6s both;
+      margin-bottom: 48px;
+    }
+
+    .btn-primario {
+      font-family: 'Raleway', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--violeta-oscuro);
+      background: var(--dorado-claro);
+      border: none;
+      padding: 14px 36px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.3s, transform 0.2s;
+      animation: fadeUp 1.2s ease 0.8s both;
+      display: inline-block;
+    }
+
+    .btn-primario:hover {
+      background: var(--crema);
+      transform: translateY(-2px);
+    }
+
+    /* ── SEPARADOR ORNAMENTAL ── */
+    .ornamento {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 0 48px;
+      margin: 0 auto;
+      max-width: 800px;
+    }
+
+    .ornamento-linea {
+      flex: 1;
+      height: 0.5px;
+      background: linear-gradient(to right, transparent, var(--dorado), transparent);
+    }
+
+    .ornamento-rombo {
+      width: 8px;
+      height: 8px;
+      border: 0.5px solid var(--dorado);
+      transform: rotate(45deg);
+    }
+
+    /* ── SECCIONES GENERALES ── */
+    .seccion {
+      padding: 100px 48px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .seccion-etiqueta {
+      font-family: 'Raleway', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 5px;
+      color: var(--dorado);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .seccion-titulo {
+      font-family: 'GFS Didot', serif;
+      font-size: clamp(28px, 4vw, 44px);
+      color: var(--crema);
+      line-height: 1.2;
+      margin-bottom: 32px;
+    }
+
+    .seccion-texto {
+      font-family: 'Lato', sans-serif;
+      font-size: 16px;
+      font-weight: 300;
+      color: rgba(245, 236, 215, 0.75);
+      line-height: 1.9;
+      max-width: 680px;
+    }
+
+    /* ── QUIÉNES SOMOS ── */
+    #quienes {
+      background: rgba(59, 31, 107, 0.4);
+      border-top: 0.5px solid rgba(139, 105, 20, 0.2);
+      border-bottom: 0.5px solid rgba(139, 105, 20, 0.2);
+    }
+
+    #quienes .seccion {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .vision-bloque {
+      border-left: 1px solid var(--dorado);
+      padding-left: 32px;
+    }
+
+    .vision-bloque p {
+      font-family: 'Lato', sans-serif;
+      font-size: 15px;
+      font-weight: 300;
+      color: rgba(245, 236, 215, 0.75);
+      line-height: 1.9;
+    }
+
+    /* ── SERVICIOS ── */
+    #servicios .seccion { text-align: center; }
+
+    .servicios-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2px;
+      margin-top: 56px;
+    }
+
+    .servicio-card {
+      background: rgba(59, 31, 107, 0.5);
+      border: 0.5px solid rgba(139, 105, 20, 0.25);
+      padding: 40px 32px;
+      text-align: left;
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .servicio-card:hover {
+      background: rgba(59, 31, 107, 0.8);
+      border-color: rgba(139, 105, 20, 0.6);
+    }
+
+    .servicio-numero {
+      font-family: 'GFS Didot', serif;
+      font-size: 36px;
+      color: rgba(139, 105, 20, 0.3);
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+
+    .servicio-nombre {
+      font-family: 'GFS Didot', serif;
+      font-size: 20px;
+      color: var(--crema);
+      margin-bottom: 12px;
+    }
+
+    .servicio-desc {
+      font-family: 'Lato', sans-serif;
+      font-size: 14px;
+      font-weight: 300;
+      color: rgba(245, 236, 215, 0.6);
+      line-height: 1.8;
+    }
+
+    /* ── CÓMO TRABAJAMOS ── */
+    #como {
+      background: rgba(59, 31, 107, 0.4);
+      border-top: 0.5px solid rgba(139, 105, 20, 0.2);
+      border-bottom: 0.5px solid rgba(139, 105, 20, 0.2);
+    }
+
+    .como-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      margin-top: 48px;
+    }
+
+    .diferencial-lista {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .diferencial-lista li {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .diferencial-numero {
+      font-family: 'GFS Didot', serif;
+      font-size: 13px;
+      color: var(--dorado);
+      min-width: 24px;
+      padding-top: 2px;
+    }
+
+    .diferencial-texto strong {
+      font-family: 'Raleway', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--crema);
+      display: block;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .diferencial-texto span {
+      font-family: 'Lato', sans-serif;
+      font-size: 14px;
+      font-weight: 300;
+      color: rgba(245, 236, 215, 0.65);
+      line-height: 1.7;
+    }
+
+    .propuesta-destacada {
+      background: var(--violeta);
+      border: 0.5px solid var(--dorado);
+      padding: 48px 40px;
+      text-align: center;
+    }
+
+    .propuesta-destacada blockquote {
+      font-family: 'GFS Didot', serif;
+      font-size: clamp(18px, 2.5vw, 24px);
+      font-style: italic;
+      color: var(--crema);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .propuesta-destacada cite {
+      font-family: 'Raleway', sans-serif;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--dorado-claro);
+      text-transform: uppercase;
+      font-style: normal;
+    }
+
+    /* ── CONTACTO ── */
+    #contacto .seccion { max-width: 720px; }
+
+    .formulario {
+      margin-top: 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .campo-grupo {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .campo-grupo label {
+      font-family: 'Raleway', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      color: var(--dorado);
+      text-transform: uppercase;
+    }
+
+    .campo-grupo input,
+    .campo-grupo textarea {
+      background: rgba(59, 31, 107, 0.5);
+      border: 0.5px solid rgba(139, 105, 20, 0.4);
+      padding: 14px 18px;
+      font-family: 'Lato', sans-serif;
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--crema);
+      outline: none;
+      transition: border-color 0.3s;
+      resize: vertical;
+    }
+
+    .campo-grupo input::placeholder,
+    .campo-grupo textarea::placeholder {
+      color: rgba(245, 236, 215, 0.3);
+    }
+
+    .campo-grupo input:focus,
+    .campo-grupo textarea:focus {
+      border-color: var(--dorado-claro);
+    }
+
+    .formulario-fila {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .btn-enviar {
+      font-family: 'Raleway', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--violeta-oscuro);
+      background: var(--dorado-claro);
+      border: none;
+      padding: 16px 40px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      align-self: flex-start;
+    }
+
+    .btn-enviar:hover {
+      background: var(--crema);
+      transform: translateY(-2px);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 0.5px solid rgba(139, 105, 20, 0.3);
+      padding: 48px;
+      text-align: center;
+    }
+
+    .footer-logo {
+      font-family: 'GFS Didot', serif;
+      font-size: 28px;
+      letter-spacing: 10px;
+      color: var(--crema);
+      margin-bottom: 8px;
+    }
+
+    .footer-claim {
+      font-family: 'GFS Didot', serif;
+      font-size: 13px;
+      font-style: italic;
+      color: rgba(245, 236, 215, 0.45);
+      margin-bottom: 24px;
+    }
+
+    .footer-ig {
+      font-family: 'Raleway', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      color: var(--dorado);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    .footer-ig:hover { color: var(--dorado-claro); }
+
+    .footer-copy {
+      font-family: 'Lato', sans-serif;
+      font-size: 11px;
+      color: rgba(245, 236, 215, 0.2);
+      margin-top: 32px;
+    }
+
+    /* ── ANIMACIONES ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes expandir {
+      from { width: 0; opacity: 0; }
+      to   { width: 120px; opacity: 1; }
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      .seccion { padding: 72px 24px; }
+      #quienes .seccion { grid-template-columns: 1fr; gap: 48px; }
+      .como-grid { grid-template-columns: 1fr; gap: 48px; }
+      .formulario-fila { grid-template-columns: 1fr; }
+      footer { padding: 48px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVEGACIÓN -->
+  <nav>
+    <a href="#hero" class="nav-logo">ÁBACO</a>
+    <ul class="nav-links">
+      <li><a href="#quienes">Quiénes somos</a></li>
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#como">Cómo trabajamos</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <!-- Logo SVG inline (reemplazar por tu PNG cuando esté listo) -->
+    <svg class="hero-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="100" cy="100" r="96" fill="#3B1F6B" stroke="#8B6914" stroke-width="2"/>
+      <g stroke="#C9A84C" stroke-linecap="round">
+        <!-- Rayos principales -->
+        <line x1="100" y1="100" x2="100" y2="30"  stroke-width="1.2" opacity="1"/>
+        <line x1="100" y1="100" x2="160" y2="62"  stroke-width="1.2" opacity="0.9"/>
+        <line x1="100" y1="100" x2="170" y2="100" stroke-width="1.2" opacity="0.9"/>
+        <line x1="100" y1="100" x2="160" y2="138" stroke-width="1.2" opacity="0.7"/>
+        <line x1="100" y1="100" x2="40"  y2="62"  stroke-width="1.2" opacity="0.9"/>
+        <line x1="100" y1="100" x2="30"  y2="100" stroke-width="1.2" opacity="0.9"/>
+        <line x1="100" y1="100" x2="40"  y2="138" stroke-width="1.2" opacity="0.7"/>
+        <!-- Rayos secundarios -->
+        <line x1="100" y1="100" x2="130" y2="35"  stroke-width="0.7" opacity="0.6"/>
+        <line x1="100" y1="100" x2="70"  y2="35"  stroke-width="0.7" opacity="0.6"/>
+        <line x1="100" y1="100" x2="158" y2="78"  stroke-width="0.7" opacity="0.5"/>
+        <line x1="100" y1="100" x2="42"  y2="78"  stroke-width="0.7" opacity="0.5"/>
+        <line x1="100" y1="100" x2="155" y2="122" stroke-width="0.7" opacity="0.4"/>
+        <line x1="100" y1="100" x2="45"  y2="122" stroke-width="0.7" opacity="0.4"/>
+        <!-- Rayos terciarios -->
+        <line x1="100" y1="100" x2="115" y2="32"  stroke-width="0.4" opacity="0.35"/>
+        <line x1="100" y1="100" x2="85"  y2="32"  stroke-width="0.4" opacity="0.35"/>
+        <line x1="100" y1="100" x2="145" y2="42"  stroke-width="0.4" opacity="0.3"/>
+        <line x1="100" y1="100" x2="55"  y2="42"  stroke-width="0.4" opacity="0.3"/>
+        <line x1="100" y1="100" x2="162" y2="88"  stroke-width="0.4" opacity="0.25"/>
+        <line x1="100" y1="100" x2="38"  y2="88"  stroke-width="0.4" opacity="0.25"/>
+        <line x1="100" y1="100" x2="163" y2="112" stroke-width="0.4" opacity="0.2"/>
+        <line x1="100" y1="100" x2="37"  y2="112" stroke-width="0.4" opacity="0.2"/>
+        <!-- Varilla vertical -->
+        <line x1="100" y1="100" x2="100" y2="165" stroke-width="1" opacity="0.8"/>
+        <circle cx="100" cy="35"  r="4" fill="none" stroke="#C9A84C" stroke-width="1" opacity="0.7"/>
+      </g>
+      <!-- Varilla horizontal con cuentas -->
+      <line x1="28" y1="100" x2="172" y2="100" stroke="#C9A84C" stroke-width="1" opacity="0.8"/>
+      <circle cx="100" cy="100" r="6" fill="#3B1F6B" stroke="#C9A84C" stroke-width="1.2"/>
+      <!-- Cuentas izquierda -->
+      <circle cx="72"  cy="100" r="6" fill="#3B1F6B" stroke="#C9A84C" stroke-width="1" opacity="0.85"/>
+      <circle cx="50"  cy="100" r="4" fill="none"    stroke="#C9A84C" stroke-width="1" opacity="0.5"/>
+      <circle cx="36"  cy="100" r="4" fill="none"    stroke="#C9A84C" stroke-width="1" opacity="0.35"/>
+      <!-- Cuentas derecha -->
+      <circle cx="128" cy="100" r="6" fill="#3B1F6B" stroke="#C9A84C" stroke-width="1" opacity="0.85"/>
+      <circle cx="150" cy="100" r="4" fill="none"    stroke="#C9A84C" stroke-width="1" opacity="0.5"/>
+      <circle cx="164" cy="100" r="4" fill="none"    stroke="#C9A84C" stroke-width="1" opacity="0.35"/>
+      <!-- Letra A -->
+      <text x="100" y="158" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#C9A84C" font-weight="400">A</text>
+    </svg>
+
+    <h1 class="hero-nombre">ÁBACO</h1>
+    <div class="hero-linea"></div>
+    <p class="hero-subtitulo">Consultoría de Gestión</p>
+    <p class="hero-claim">"El principio de todo es saber contar."</p>
+    <a href="#quienes" class="btn-primario">Conocé más</a>
+  </section>
+
+  <!-- ORNAMENTO -->
+  <div class="ornamento" style="padding: 0 48px;">
+    <div class="ornamento-linea"></div>
+    <div class="ornamento-rombo"></div>
+    <div class="ornamento-linea"></div>
+  </div>
+
+  <!-- QUIÉNES SOMOS -->
+  <section id="quienes">
+    <div class="seccion">
+      <div class="fade-in">
+        <p class="seccion-etiqueta">Quiénes somos</p>
+        <h2 class="seccion-titulo">El negocio que hay adentro</h2>
+        <p class="seccion-texto">
+          Ábaco acompaña a comercios en la organización y profesionalización de su operación interna, brindando herramientas concretas, servicios de gestión y una red de especialistas coordinada, para que cada negocio pueda crecer con orden, sin perder el control de lo que construyó.
+        </p>
+      </div>
+      <div class="vision-bloque fade-in">
+        <p class="seccion-etiqueta">Nuestra visión</p>
+        <p style="font-family:'GFS Didot',serif; font-size:18px; color:var(--crema); line-height:1.6; margin-bottom:20px;">
+          Creemos que detrás de cada comercio hay una persona que eligió construir algo propio.
+        </p>
+        <p class="seccion-texto">
+          Trabajamos en red: cada proyecto de Ábaco convoca a los profesionales exactos que ese negocio necesita en ese momento — no más, no menos. No buscamos reemplazar lo que ya funciona. Buscamos ser el eslabón que falta.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORNAMENTO -->
+  <div class="ornamento">
+    <div class="ornamento-linea"></div>
+    <div class="ornamento-rombo"></div>
+    <div class="ornamento-linea"></div>
+  </div>
+
+  <!-- SERVICIOS -->
+  <section id="servicios">
+    <div class="seccion">
+      <p class="seccion-etiqueta fade-in">Servicios</p>
+      <h2 class="seccion-titulo fade-in">Lo que hacemos</h2>
+      <div class="servicios-grid">
+        <div class="servicio-card fade-in">
+          <div class="servicio-numero">01</div>
+          <h3 class="servicio-nombre">Gestión de stock</h3>
+          <p class="servicio-desc">Relevamiento, organización y sistematización del inventario. Herramientas a medida para que el control sea simple y cotidiano.</p>
+        </div>
+        <div class="servicio-card fade-in">
+          <div class="servicio-numero">02</div>
+          <h3 class="servicio-nombre">Organización administrativa</h3>
+          <p class="servicio-desc">Ordenamos los procesos internos del negocio: documentación, registros, flujos de trabajo y gestión operativa.</p>
+        </div>
+        <div class="servicio-card fade-in">
+          <div class="servicio-numero">03</div>
+          <h3 class="servicio-nombre">Herramientas de gestión</h3>
+          <p class="servicio-desc">Planillas, sistemas y automatizaciones desarrolladas específicamente para el negocio. Simples de usar, fáciles de mantener.</p>
+        </div>
+        <div class="servicio-card fade-in">
+          <div class="servicio-numero">04</div>
+          <h3 class="servicio-nombre">Red de especialistas</h3>
+          <p class="servicio-desc">Diseño, desarrollo web, fotografía de producto y administración formal — coordinados bajo Ábaco para que el dueño hable con una sola voz.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORNAMENTO -->
+  <div class="ornamento">
+    <div class="ornamento-linea"></div>
+    <div class="ornamento-rombo"></div>
+    <div class="ornamento-linea"></div>
+  </div>
+
+  <!-- CÓMO TRABAJAMOS -->
+  <section id="como">
+    <div class="seccion">
+      <p class="seccion-etiqueta fade-in">Cómo trabajamos</p>
+      <h2 class="seccion-titulo fade-in">El eslabón que falta</h2>
+      <div class="como-grid">
+        <ul class="diferencial-lista">
+          <li class="fade-in">
+            <span class="diferencial-numero">—</span>
+            <div class="diferencial-texto">
+              <strong>Adentro del negocio</strong>
+              <span>No trabajamos desde afuera sobre la imagen. Trabajamos desde adentro sobre la operación.</span>
+            </div>
+          </li>
+          <li class="fade-in">
+            <span class="diferencial-numero">—</span>
+            <div class="diferencial-texto">
+              <strong>Sin reemplazar lo que funciona</strong>
+              <span>Si tenés software, agencia o estudio, nos sumamos. Somos el complemento, no la competencia.</span>
+            </div>
+          </li>
+          <li class="fade-in">
+            <span class="diferencial-numero">—</span>
+            <div class="diferencial-texto">
+              <strong>A la escala que necesitás</strong>
+              <span>Una herramienta puntual o un acompañamiento continuo. Cada negocio define el nivel de intervención.</span>
+            </div>
+          </li>
+          <li class="fade-in">
+            <span class="diferencial-numero">—</span>
+            <div class="diferencial-texto">
+              <strong>Con los especialistas exactos</strong>
+              <span>Convocamos solo a quien el proyecto necesita, sin estructuras fijas ni costos innecesarios.</span>
+            </div>
+          </li>
+        </ul>
+        <div class="propuesta-destacada fade-in">
+          <blockquote>
+            "Las agencias construyen tu imagen. Ábaco construye el negocio que hay detrás."
+          </blockquote>
+          <cite>Propuesta de valor · Ábaco</cite>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ORNAMENTO -->
+  <div class="ornamento">
+    <div class="ornamento-linea"></div>
+    <div class="ornamento-rombo"></div>
+    <div class="ornamento-linea"></div>
+  </div>
+
+  <!-- CONTACTO -->
+  <section id="contacto">
+    <div class="seccion">
+      <p class="seccion-etiqueta fade-in">Contacto</p>
+      <h2 class="seccion-titulo fade-in">Hablemos de tu negocio</h2>
+      <p class="seccion-texto fade-in">Contanos qué está pasando en tu comercio. Sin compromiso, sin formularios interminables.</p>
+      <form class="formulario fade-in" onsubmit="enviarFormulario(event)">
+        <div class="formulario-fila">
+          <div class="campo-grupo">
+            <label for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required>
+          </div>
+          <div class="campo-grupo">
+            <label for="negocio">Negocio</label>
+            <input type="text" id="negocio" name="negocio" placeholder="¿Qué tipo de comercio tenés?">
+          </div>
+        </div>
+        <div class="campo-grupo">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="tucorreo@ejemplo.com" required>
+        </div>
+        <div class="campo-grupo">
+          <label for="mensaje">Mensaje</label>
+          <textarea id="mensaje" name="mensaje" rows="5" placeholder="Contanos qué necesitás..."></textarea>
+        </div>
+        <button type="submit" class="btn-enviar">Enviar mensaje</button>
+        <p id="form-respuesta" style="font-family:'Raleway',sans-serif; font-size:12px; color:var(--dorado-claro); margin-top:8px; display:none;"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="ornamento" style="margin-bottom:40px;">
+      <div class="ornamento-linea"></div>
+      <div class="ornamento-rombo"></div>
+      <div class="ornamento-linea"></div>
+    </div>
+    <p class="footer-logo">ÁBACO</p>
+    <p class="footer-claim">"El principio de todo es saber contar."</p>
+    <a href="https://instagram.com/abaco.gestion" class="footer-ig" target="_blank">@abaco.gestion</a>
+    <p class="footer-copy">© 2025 Ábaco Consultoría de Gestión · La Plata, Buenos Aires</p>
+  </footer>
+
+  <script>
+    // Scroll fade-in
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+    // Formulario
+    function enviarFormulario(e) {
+      e.preventDefault();
+      const respuesta = document.getElementById('form-respuesta');
+      respuesta.textContent = 'Mensaje recibido. Te contactamos a la brevedad.';
+      respuesta.style.display = 'block';
+      e.target.reset();
+    }
+  </script>
+</body>
+</html>
